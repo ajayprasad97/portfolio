@@ -73,6 +73,17 @@ The hard part of every one of these was the same as before launch: carrying a ne
 </div>
 <p class="post-shots-caption">On the unfolded iPhone Duo, the logger docks next to the workout instead of covering it.</p>
 
+### Sneak Peek: Race Training (Coming Soon)
+
+The next big feature is race training, for people who lift and also want to run a race. You tell Rep the race, the date, and a goal time. It reads your recent runs from Health (or you enter your longest run), tells you roughly where you'd finish today and how big a stretch your goal is, then fits runs around your lifting days and builds a week-by-week plan up to race day. As runs sync from your watch, it matches them to the plan and adjusts when you miss one or cut one short.
+
+<div class="post-shots trio">
+  <img src="/assets/img/rep-race-fitness.webp" alt="Race setup step 'Where you are now': longest run 14 km in 1:22, 25 km per week, an estimated half marathon today of about 2:06, and a 1:55 goal marked as a stretch" loading="lazy" />
+  <img src="/assets/img/rep-race-week.webp" alt="Race setup step 'Your week': lifts on Monday, Wednesday and Friday, runs on Tuesday and Thursday, a long run on Saturday, rest on Sunday, with a tip to keep Friday light" loading="lazy" />
+  <img src="/assets/img/rep-race-plan.webp" alt="Race plan preview for The Mass Half: 15 weeks, a 19 km longest run, a 1:55 goal, a weekly mileage chart, and week 1's three runs" loading="lazy" />
+</div>
+<p class="post-shots-caption">Coming soon: setting up a half marathon, fitting runs around lifting days, and the plan it builds.</p>
+
 ## Keeping It Up to Date
 
 Shipping often only works if shipping is cheap and safe. A few things made that true for Rep:
