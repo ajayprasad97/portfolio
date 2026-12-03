@@ -59,6 +59,13 @@ The public [changelog](https://repworkout.app/changelog.html) only covers the fi
 - **Platform:** Siri App Intents and an Android home-screen widget, Google and Apple sign-in, restoring your history from the cloud onto a new phone, a redesigned sign-in flow, and a layout redesign for the foldable iPhone Duo.
 - **Coming soon:** race training (a run plan built from your Health data that adapts to missed or short runs), trainer support where a coach can plan and follow a client's sessions, layouts for iPad and the Galaxy Fold, and Apple's Liquid Glass design.
 
+<div class="post-shots trio">
+  <img src="/assets/img/rep-drop-set.webp" alt="Rep's set logger with a drop set: set 1 at 135 lbs followed by drops 1a at 110 lbs and 1b at 90 lbs" loading="lazy" />
+  <img src="/assets/img/rep-superset.webp" alt="Rep's workout screen with Face Pull and Hammer Curl grouped into Superset A" loading="lazy" />
+  <img src="/assets/img/rep-social-feed.webp" alt="Rep's social feed showing friends' workouts with volume, duration, a PR badge, likes, and an inline comment preview" loading="lazy" />
+</div>
+<p class="post-shots-caption">Drop sets with suggested lighter weights, supersets on the workout screen, and the social feed with inline comments.</p>
+
 The hard part of every one of these was the same as before launch: carrying a new concept through local storage, history, progression, personal records, sharing, sync, backup, and two platforms. Drop sets alone took several sessions across the logger, the history screen, the social feed, the share card, and CSV export.
 
 <div class="post-shots wide">
