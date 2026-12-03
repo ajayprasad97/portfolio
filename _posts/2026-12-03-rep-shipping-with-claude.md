@@ -40,6 +40,12 @@ None of these showed up in my own training. I train the way I built the app to b
 
 **People train differently than you do.** Rep originally assumed a fairly standard split. Real training histories didn't look like that. Some people run push/pull upper days, some keep squats and deadlifts together, some want leg press on its own day. The workout builder now keeps the shape of the days you actually train, holds your main lifts in place, rotates accessories, and offers a variation when a main lift stalls instead of quietly swapping it. Custom splits, templates, and A/B day labels went through many rounds of fixes because every user's week looks a little different.
 
+<div class="post-shots">
+  <img src="/assets/img/rep-workout-screen.webp" alt="Rep's workout screen showing a Pull day with Push, Pull, Legs and Upper day pills, a recovery card, and the day's exercises" loading="lazy" />
+  <img src="/assets/img/rep-log-set.webp" alt="Rep's set logging screen for Bench Press, suggesting 10 reps at 135 lbs after 10 reps at 130 lbs last session" loading="lazy" />
+</div>
+<p class="post-shots-caption">The day's plan follows your split, and the logger tells you when it's time to add weight.</p>
+
 **People bring their history with them.** Rep launched with Fitbod import. Hevy and Strong import followed within a few weeks of launch, along with a pile of exercise aliases found by testing a real Hevy export. Nobody wants a progression engine that starts from zero.
 
 **Usage data and reports improve the library for everyone.** In-app "report incorrect exercise info" feeds an admin review queue. The 1,100+ exercise library has had naming passes, merged duplicates, and checks against real gym machine catalogues, and the [Top 10 Most Popular Exercises](https://repworkout.app/top.html) page on the Rep site is refreshed from real usage.
@@ -54,6 +60,11 @@ The public [changelog](https://repworkout.app/changelog.html) only covers the fi
 - **Coming soon:** race training (a run plan built from your Health data that adapts to missed or short runs), trainer support where a coach can plan and follow a client's sessions, layouts for iPad and the Galaxy Fold, and Apple's Liquid Glass design.
 
 The hard part of every one of these was the same as before launch: carrying a new concept through local storage, history, progression, personal records, sharing, sync, backup, and two platforms. Drop sets alone took several sessions across the logger, the history screen, the social feed, the share card, and CSV export.
+
+<div class="post-shots wide">
+  <img src="/assets/img/rep-duo-docked.webp" alt="Rep on the unfolded iPhone Duo: the set logger docked in one pane, the in-progress workout in the other, and the timer and tabs in a side strip" loading="lazy" />
+</div>
+<p class="post-shots-caption">On the unfolded iPhone Duo, the logger docks next to the workout instead of covering it.</p>
 
 ## Keeping It Up to Date
 
