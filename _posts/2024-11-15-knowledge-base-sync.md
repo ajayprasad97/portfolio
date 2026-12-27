@@ -1,20 +1,28 @@
 ---
-title: "Automated Knowledge-Base Sync Pipeline"
+title: "One Source of Truth for an AI Assistant"
 preview: "A weekly GitHub pipeline that pulls our support articles, courses, and docs into one clean, private repo an AI assistant can use."
 cover: /assets/img/kb-sync.svg
 featured: true
 tags:
+  - Product
+  - AI
   - Automation
-  - Docs
-  - Tooling
 ---
 At nTop, the answers to most customer questions already existed. The problem was where they lived: support articles in Zendesk, courses in LearnDash, and technical docs spread across a few private Git repos. If you wanted the full picture, you had to check all three.
 
 I wanted an AI assistant that could answer from all of it at once. Before that could work, the content had to live in one place, in a format a model could actually read, without exposing anything that wasn't meant to be public. This post is about that groundwork.
 
-## The idea: treat docs like code
+## What it had to do
+
+- **Stay current without anyone remembering to update it.** A manual export is easy to forget, and stale answers cost trust.
+- **Keep private content private.** Drafts and internal articles can't leak into answers.
+- **Trace every answer to its source.** If people can't check it, they won't rely on it.
+
+## The decision: treat docs like code
 
 Instead of having the assistant call three different APIs, I pull everything into a single private Git repo and keep it in sync. Docs get the same treatment as source code: version history, pull requests, and a review before anything changes.
+
+**The tradeoff:** content can be up to a week old, and someone has to review each update. For documentation, I'd rather be a few days behind than publish something nobody looked at.
 
 ## Pulling the content
 
