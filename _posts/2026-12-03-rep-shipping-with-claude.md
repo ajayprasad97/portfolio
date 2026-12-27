@@ -15,7 +15,7 @@ links:
     url: "https://play.google.com/store/apps/details?id=com.reptheworkout.app"
 ---
 
-When I wrote about [the decisions behind Rep](/projects/rep-workout-app/), the app was new. It has now been live for about six months, about 90 people have signed up, and it has gone from version 1.0 to 1.3.
+When I wrote about [the decisions behind Rep](/projects/rep-workout-app/), the app was new. It has now been live for about six months, 99 people have signed up, and it has gone from version 1.0 to 1.3.
 
 That's not a growth story. It's enough people that Rep stopped being a thing I used and became a thing other people depend on. This is what they taught me.
 
