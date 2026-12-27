@@ -1,15 +1,13 @@
 ---
-title: "Building Rep: A Workout App That Actually Programs Your Training"
-preview: "How I built and shipped a cross-platform workout tracker, now used by 75+ people, with adaptive programming, recovery insights, progress tracking, and social training."
+title: "Rep: Finding the Gap Between a Workout Log and a Personal Trainer"
+preview: "A personal project to learn product management by doing it: choosing a problem, making tradeoffs, and shipping a workout app to iOS and Android."
 cover: /assets/img/rep_cover.jpg
 featured: true
 tags:
-  - React Native
-  - Expo
-  - Firebase
-  - TypeScript
-  - iOS
-  - Android
+  - Product
+  - Strategy
+  - Prioritization
+  - Mobile
 links:
   - label: "Download on the App Store"
     url: "https://apps.apple.com/us/app/rep-the-workout-app/id6765540272"
@@ -17,92 +15,86 @@ links:
     url: "https://play.google.com/store/apps/details?id=com.reptheworkout.app"
 ---
 
-Most workout apps solve a narrow problem. The simple ones are just logs: you enter weight and reps, they store it. The complex ones are subscription-gated personal trainer platforms that cost $30 a month and assume you want to be told exactly what to do by someone who doesn't know you. There's a gap in the middle: an app that understands programming principles, adapts to how you're actually training, and doesn't require a subscription to function.
+Rep is a personal project I build in my own time. I wanted to learn product management by doing the whole job: pick a problem, decide what to build, ship it, and live with the consequences.
 
-Rep fills that gap. It generates daily workouts from a library of 1,100+ exercises, logs sets with RPE and RIR, runs a progression engine to know when to add weight, and schedules deload weeks when fatigue catches up. It's now on iOS and Android with 75+ users, and since launch it has grown to include wearable-powered recovery insights, personal records and strength projections, imports from other workout apps, custom training plans, challenges, and real-time social training.
+**My role:** everything, from product decisions and design to code and support. **Timeline:** two months from first commit to App Store approval, with Google Play after that. **Today:** a free app on iOS and Android.
+
+## The Problem
+
+Most workout apps sit at one of two ends. Simple ones are logs: you enter weight and reps, and they store it. Complex ones are personal trainer platforms that can cost $30 a month and assume you want to be told exactly what to do.
+
+I kept wanting something in the middle: an app that understands how training works, adapts to what I actually did, and doesn't need a subscription to be useful.
+
+## Who It's For
+
+Rep is for people who already lift and want to stop guessing. They come to the gym with three questions:
+
+1. What should I do today?
+2. How much should I lift?
+3. Am I making progress, or do I need to back off?
+
+A log only answers the third one, and only if you do the analysis yourself. Those questions became my filter for the core product.
 
 ## The Core Loop
 
-You tell Rep your goal (strength, hypertrophy, or endurance), how many days per week you train, what equipment you have access to, and your training age. From there it generates a workout every day: real exercises matched to your muscle group schedule, filtered by what you actually have available.
+You tell Rep your goal, how many days you train, your experience, and what equipment you have. It plans the workout, you log your sets, and what you log shapes the next suggestion. When you've consistently hit the top of your rep range, it adds weight. After several hard weeks, it suggests a lighter one.
 
-When you log a set you record weight, reps, and RPE. After your last set you optionally note RIR (reps in reserve: how many more you had in the tank). Rep tracks this across sessions. When you've hit the top of your rep target for an exercise across enough sessions, it bumps the weight. When you've been pushing hard for several weeks, it flags a deload week.
+Everything else in the app is there to support that loop. If the suggestions are bad, no other feature matters.
 
-There's also a social side: a feed of friends' workouts, profiles and search for finding training partners, real-time buddy sessions, and challenges built around consistency, streaks, specific exercises, or a shared pact.
+## Decisions That Shaped the Product
 
-## Stack Decisions
+### Equipment belongs to a place, not a person
 
-**React Native + Expo** gave me one codebase for iOS and Android. The Expo Go loop (scan a QR code, see changes instantly on your phone) kept early iteration down to seconds. Later, HealthKit and Health Connect needed development builds and native configuration, and Expo Application Services kept builds and submissions manageable. I used Expo Router 6 for file-based routing, which I'll come back to.
+**The first version** stored one equipment setting per user. That broke down quickly: a home gym, a hotel room, and a commercial gym have different constraints, and the same person can use all three.
 
-**expo-sqlite** for local storage was one of the best early decisions. The entire workout history, exercise library, progression state, and user settings live in a SQLite database on device. The app works offline. There's no subscription required to access your own data. Reads are synchronous and fast. The tradeoff is that schema changes require careful migrations, but that discipline is worth it.
+**The decision:** let people create named spaces, each with its own equipment and weights. Workouts only use what's in the room, and suggestions stick to weights you can actually load.
 
-**Firebase** handles everything that needs a server: Auth, Firestore for social and buddy sessions, and Cloud Functions for feed fan-out. The split is clean: local SQLite for your personal data, Firebase for anything that crosses device boundaries.
+**The tradeoff:** more to set up, and a rebuild of something that already worked. I left syncing spaces across devices and stats per space out of the first version, because neither was needed to test the idea.
 
-**HealthKit and Health Connect** provide sleep, resting heart rate, HRV, body composition, and active-calorie data. Rep turns those signals into recovery and readiness context, while completed workouts can be written back to the platform health store. Health data stays on the device rather than being uploaded to the social backend.
+### Your training data works offline
 
-**No external state management.** Just React's built-in state and Context for the two things that need to cross screens: the active workout session timer and the theme. I looked at Redux and Zustand early on and decided the overhead wasn't justified. Everything else is local to screens and re-queried on focus.
+**The options** were to keep everything in the cloud or keep training data on the phone.
 
-## The Exercise Library
+**The decision:** workout history lives on the device. Logging has to work in a basement gym with no signal, and you shouldn't need a subscription to see your own data. The cloud handles what needs more than one person or device, like the social feed.
 
-The foundation is an in-house exercise library with over 1,100 exercises. I started from an open-source exercise database as a seed, but it diverged quickly.
+**The tradeoff:** every change to how data is stored has to be migrated carefully on every phone.
 
-The upstream data covered names, muscle groups, and equipment types, but was missing a lot of detail the app needed: metadata to know whether an exercise should show a timed-hold UI vs. a rep counter, hints for unilateral movements (so the log screen can show "per arm"), flags for surfacing exercises in cold-start recommendations, and name aliases for users importing data from other apps.
+### Challenges reward showing up, not lifting the most
 
-The library is now maintained independently and ships with the app as a versioned payload. The app checks the version on each launch and pulls down updates if anything has changed, so I can push corrections to existing users without waiting for an App Store update. There's also an admin queue in the app for reviewing user-submitted exercises before they get added to the library.
+Most fitness challenges ask who can do the most. That rewards overtraining and junk sets, and it's the opposite of what Rep tells you to do. So I wrote one rule before designing anything: **a challenge that makes someone skip their recovery week is a bug, not a feature.**
 
-## The Workout Engine
+That rule made the hard calls easier:
 
-The generator is doing more than picking random exercises. It has to respect the user's muscle group schedule, their equipment, their training history, their stated preferences, and their current recovery state, and produce something that feels intentional rather than shuffled.
+| Idea | Decision | Why |
+|---|---|---|
+| Consistency, streaks, and pacts with a friend | Built | Fair at any experience level, and planned light weeks still count |
+| Exercise duels | Built, with limits | Fun, but only for a few chosen lifts over a short window, adjusted for bodyweight |
+| "Most weight lifted" leaderboards | Rejected | Unfair across body sizes, and easy to game with junk sets |
+| Public leaderboards | Rejected | Strangers and self-reported data don't mix |
+| "Work out every day for 30 days" | Rejected | It punishes rest |
 
-Equipment handling ended up being more nuanced than expected. A simple "I have dumbbells" checkbox doesn't capture reality: someone's home gym has different constraints than their hotel room, which has different constraints than their commercial gym. The solution was letting users define named spaces for each environment, so the workout is always filtered to what's actually available in the place they're training. Weight suggestions account for what weights are physically in the room.
+### Fix the exercise library without an app update
 
-**Double progression** is the underlying programming model: you work within a rep range, and once you've consistently hit the top of it, you add weight and work back up. Sounds simple, but getting the progression logic right across all the edge cases (deloads, exercise swaps, preference changes) took much longer than I expected. There are a lot of ways to give someone a bad weight suggestion, and most of them are subtle.
+Rep started from an open-source exercise list, but the details were often missing. If an exercise is filed under the wrong muscle, the whole plan built on it is wrong.
 
-**Deload detection** tracks where the user is in their training cycle and flags when it's time to back off. Users can skip it if they feel good, but the logic accounts for that so the next window shifts correctly rather than immediately flagging again.
+**The decision:** treat the library of 1,100+ exercises as its own product. It has its own versions and updates separately from the app, so I can correct a mistake without waiting for app review. Exercises people submit go through a review queue first.
 
-The same history powers automatic personal-record detection, volume and estimated one-rep-max summaries, muscle-head-aware recovery suggestions, and a dampened 90-day strength projection. Users can also import Hevy, Strong, and Fitbod history, so the progression engine does not have to start from zero when they switch.
+**The tradeoff:** it felt like overkill before launch. The first time I had to fix a popular exercise, it wasn't.
 
-## Navigation Was the Hardest Non-Obvious Problem
+## What I Got Wrong
 
-Expo Router's file-based routing is elegant until you're deep into a screen hierarchy and something breaks silently.
+- **I underinvested in the store listing.** It's the first thing a potential user sees, and I rushed it because building features was more fun.
+- **I started on screens before the concepts were settled.** Workouts, sets, and progress touch every part of the app. Changing my mind about them later was expensive.
+- **I underestimated the cost of a feature.** Drop sets looked like a small addition to one screen. They also had to work in history, records, sharing, backup, and the next suggestion. Now I ask where a feature will show up before I ask how long it takes to build.
 
-The core issue: in Expo Router's Tabs navigator, tab screens are **siblings**, not a stack. When you navigate from the History tab into a detail screen, you're not pushing onto a stack; you're switching to a sibling. The back gesture doesn't take you back to History, it takes you to the root. And screens that are hidden from the tab bar get skipped by back navigation entirely.
+## What I Learned About Product
 
-I hit this bug in a dozen forms before I understood the underlying cause. The rule I landed on: **never rely on back navigation after a mutating action from a tab screen**. Always navigate to an explicit path. For screens that can be opened from multiple tabs, I pass a destination param and use it on save or dismiss. More verbose, but correct.
+**A clear principle beats a long debate.** "Never punish rest" settled more questions about challenges than any feature list could.
 
-Read the routing model docs before you build ten screens, not after.
+**Saying no needs a reason you can write down.** Listing what I rejected, and why, kept me from arguing with myself about it again a month later.
 
-## The Social Layer and Cloud Functions
+**Launch is when the learning starts.** Two months was enough to build something real, but not something finished. What happened once other people were using it is in [What Six Months of Users Taught Me](/projects/rep-shipping-with-claude/).
 
-The social feed is built on a fan-out model via Cloud Functions: workouts get distributed server-side rather than written directly by clients. This keeps the feed trustworthy regardless of what the client does.
+## Under the Hood
 
-Buddy sessions let two people train together in real time, seeing each other's exercise choices and set logs as they happen. When the session ends, each person's workout is theirs, stored locally and synced independently.
-
-The social layer now includes profiles, people search, likes and comments, workout share cards, friend-workout notifications, and privacy controls. Challenges add a second kind of accountability: friends can compete on consistency, an exercise score, or a streak, or commit to completing a buddy pact together.
-
-## Growing the Product After Launch
-
-The first release proved the core loop. The changelog after launch is where the product became much more complete. Users can build custom splits and reusable workout templates, define multiple workout spaces with their own equipment and plate inventories, group exercises into supersets and circuits, and log warm-ups, cardio, RPE, RIR, and multi-stage drop sets without corrupting progression or PR calculations.
-
-The history experience grew alongside the logger: calendar activity, exercise-level history, recovery views, workout editing, and CSV backup and restore. Six themes, Apple and Google sign-in, push notifications, offline operation, and regular exercise-library updates round out the app around the training engine.
-
-That expansion changed how I think about "finished." The hard part was no longer adding a feature in one screen; it was carrying each new concept through local storage, history, progression, sharing, social sync, backup and restore, and both mobile platforms. Drop sets are a good example: logging the extra legs was only the beginning. They also had to group correctly after reopening a workout, avoid false PRs, survive CSV export and import, display clearly in shared workout cards, and preserve the next progression recommendation.
-
-## Shipping on iOS and Android
-
-Two months from first commit to App Store approval. This was my first iOS submission. The steps: configure signing certificates in Xcode, set up App Store Connect, submit builds via EAS, wait for review. Review took about 48 hours.
-
-The Android release followed on Google Play. Shipping both versions from the same React Native and Expo codebase validated the cross-platform decision: the workout engine, local database, progression logic, and social features stay shared while each platform keeps its native health integration and store release path.
-
-EAS (Expo Application Services) handled the codesigning and build pipeline: one command submits a build, no manual Xcode archive step. Each production build also pulls the latest exercise library before bundling, so the app ships current without a separate release cycle for data updates.
-
-One thing I'd do differently: I spent more time on features than on screenshots and metadata. The App Store listing is the first thing potential users see and it deserves the same attention as the code. I rushed it.
-
-## What I Learned
-
-**Local-first made the app better.** SQLite on device is fast, free, and works offline. Firebase handles the parts that cross devices (social, auth, sync), but your own training history never depends on a connection or a subscription.
-
-**Domain model first, schema second.** The core tables touch every part of the app, and every change means a migration. I should have spent more time nailing the data model before writing screens. I didn't, and I paid for it.
-
-**Versioning matters even before launch.** The exercise library versioning system felt like overkill while I was building it. But the first time I needed to fix a wrong muscle group assignment for a popular exercise and push it to devices without waiting for an app update, I was glad it was there.
-
-Two months is enough time to build something real. It's not enough to build something finished. There's a lot more in the pipeline. Rep is free to download on the [App Store](https://apps.apple.com/us/app/rep-the-workout-app/id6765540272) and [Google Play](https://play.google.com/store/apps/details?id=com.reptheworkout.app).
+For the technically curious: Rep is one React Native and Expo codebase for both platforms, with SQLite on the device and Firebase for accounts and social features. Sleep, heart rate, and activity data come from Apple Health and Health Connect, and that raw data stays on the phone.
